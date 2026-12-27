@@ -6,11 +6,12 @@ Obracany model 3D Ziemi odwzorowujący zdjęcie z misji Artemis II. Działa jako
 | --- | --- | --- |
 | <img src="docs/chmury.jpg" width="260" alt="Ziemia w ujęciu ze zdjęcia Artemis II, z chmurami"> | <img src="docs/bez-chmur.jpg" width="260" alt="Afryka po wyłączeniu chmur"> | <img src="docs/europa.jpg" width="260" alt="Europa z chmurami i światłami miast"> |
 
-| Dzień i noc | Księżyc | Stacja ISS |
+| Dzień i oś czasu | Księżyc | Stacja ISS |
 | --- | --- | --- |
-| <img src="docs/dzien-i-noc.jpg" width="260" alt="Ameryka Północna o zachodzie Słońca"> | <img src="docs/ksiezyc.jpg" width="260" alt="Księżyc w obecnej fazie"> | <img src="docs/iss.jpg" width="260" alt="Orbita i położenie stacji ISS"> |
+| <img src="docs/dzien-i-noc.jpg" width="260" alt="Europa w czerwcowe południe, z otwartą osią czasu"> | <img src="docs/ksiezyc.jpg" width="260" alt="Księżyc w obecnej fazie"> | <img src="docs/iss.jpg" width="260" alt="Orbita i położenie stacji ISS"> |
 
-- **Dzień i noc**: Słońce stoi tam, gdzie jest naprawdę o tej godzinie.
+- **Dzień i noc**: Słońce stoi tam, gdzie jest naprawdę o wybranej godzinie.
+- **Oś czasu**: data od 1900 do 2100 i godzina, ręcznie albo odtwarzane; zmieniają Słońce, fazę Księżyca i (kilka dni wokół dzisiaj) położenie ISS.
 - **Chmury**: ruchome (płyną zgodnie z głównymi pasami wiatrów, ruch jest umowny), aktualne z satelitów albo wyłączone.
 - **Księżyc**: w obecnej fazie; stuknięcie przenosi do niego i z powrotem.
 - **Miejsca**: dotknięcie globusa pokazuje kraj, miasto lub morze; jest też wyszukiwarka.
@@ -59,6 +60,7 @@ i otwórz `http://localhost:8000`. Samo otwarcie `index.html` z dysku nie wystar
 - `js/globe.js`, `js/shaders.js`: kula, atmosfera, zorza i sierp Słońca (WebGL 2)
 - `js/main.js`: gesty, widoki kontynentów, dobór rozdzielczości do szybkości telefonu
 - `js/astro.js`, `js/iss.js`: położenie Słońca, faza Księżyca i orbita ISS
+- `js/clock.js`: czas pokazywany na globusie
 - `js/places.js`, `data/places.json`: kraje, morza i miasta z polskimi nazwami
 - `js/live.js`: dane z internetu; w aplikacji pobiera je `LiveData.kt`
 - `js/overlay.js`: znaczniki na globusie

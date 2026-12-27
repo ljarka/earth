@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ziemia w świetle Księżyca</title>
-<meta name="claude:search" content="Obracany model 3D Ziemi widzianej nocą, w świetle Księżyca, z ruchomymi chmurami, światłami miast i zorzą. Można włączyć prawdziwy dzień i noc, wyłączyć chmury, wyszukać kraj lub miasto, polecieć do Księżyca w jego obecnej fazie i śledzić stację ISS. Interactive 3D Earth globe, Artemis II photo look, day and night, Moon phase.">
+<meta name="claude:search" content="Obracany model 3D Ziemi widzianej nocą, w świetle Księżyca, z ruchomymi chmurami, światłami miast i zorzą. Można włączyć prawdziwy dzień i noc, wyłączyć chmury, wyszukać kraj lub miasto, polecieć do Księżyca w jego obecnej fazie śledzić stację ISS i przesuwać datę oraz godzinę na osi czasu. Interactive 3D Earth globe, Artemis II photo look, day and night, Moon phase.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060606">
 <link rel="stylesheet" href="css/style.css">
@@ -29,6 +29,7 @@
 <section id="about" hidden>
   <h1>Ziemia w świetle Księżyca</h1>
   <p>Obracaj jednym palcem, przybliżaj i przekręcaj dwoma. Dotknij globusa, żeby zobaczyć, co to za miejsce. Dwa szybkie stuknięcia przybliżają lub oddalają.</p>
+  <p>Zegar na dole zmienia datę i godzinę, a z nimi Słońce i fazę Księżyca. Godziny są w czasie Twojego telefonu. Stację ISS widać tylko kilka dni wstecz i naprzód, bo jej orbita stale się zmienia. Chmury nie zależą od wybranej daty.</p>
   <p>Chmury nad Atlantykiem, Afryką i wschodem Ameryki Południowej oraz Sahara pochodzą ze zdjęcia załogi Artemis II (NASA, art002e000192). Resztę uzupełniają mapy satelitarne dopasowane kolorem, więc poza kadrem zdjęcia chmury są z innego dnia, a ich ruch jest umowny.</p>
   <p>Mapy lądów, chmur i świateł: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> (CC BY 4.0) i NASA Blue Marble, przetworzone. Księżyc: NASA, z three.js. Granice i miasta: Natural Earth. Aktualne chmury: <a href="https://github.com/matteason/live-cloud-maps">live-cloud-maps</a>, contains modified EUMETSAT data. Orbita ISS: <a href="https://wheretheiss.at">wheretheiss.at</a>.</p>
   <button id="about-close">Zamknij</button>
@@ -47,7 +48,7 @@
       <legend>Światło</legend>
       <div>
         <label><input type="radio" name="light" value="photo" checked><span>Jak na zdjęciu</span></label>
-        <label><input type="radio" name="light" value="real"><span>Dzień i noc teraz</span></label>
+        <label><input type="radio" name="light" value="real"><span>Dzień i noc</span></label>
       </div>
     </fieldset>
     <fieldset id="clouds">
@@ -61,11 +62,31 @@
     <label id="iss-row">Stacja ISS na żywo <input id="iss" type="checkbox" role="switch"></label>
   </section>
 
+  <section id="time" aria-label="Oś czasu" hidden>
+    <div id="time-day">
+      <button id="day-back" class="round" aria-label="Dzień wcześniej"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M14 6l-6 6 6 6"/></svg></button>
+      <input id="date" type="date" min="1900-01-01" max="2100-12-31" aria-label="Data">
+      <button id="day-on" class="round" aria-label="Dzień później"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M10 6l6 6-6 6"/></svg></button>
+      <output id="hour-text" for="hour"></output>
+    </div>
+    <input id="hour" type="range" min="0" max="1439" step="5" aria-label="Godzina">
+    <div id="time-play">
+      <button id="play-hours" aria-pressed="false">▶ Godziny</button>
+      <button id="play-days" aria-pressed="false">▶ Dni</button>
+      <button id="present">Teraz</button>
+    </div>
+  </section>
+
   <nav aria-label="Widoki">
     <button id="spin" class="round" aria-pressed="false" aria-label="Obracaj samoczynnie">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5l11 7-11 7z"/><path class="pause" d="M8 5v14M16 5v14"/></svg>
     </button>
-    <button id="layers-open" aria-expanded="false" aria-controls="layers">Warstwy</button>
+    <button id="layers-open" class="round" aria-label="Warstwy" aria-expanded="false" aria-controls="layers">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M12 4l9 5-9 5-9-5zM3.5 14l8.5 4.7 8.5-4.7"/></svg>
+    </button>
+    <button id="time-open" class="round" aria-label="Czas" aria-expanded="false" aria-controls="time">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="line" cx="12" cy="12" r="8.5"/><path class="line" d="M12 7v5l3.5 2"/></svg>
+    </button>
     <div id="views"></div>
   </nav>
 </div>

@@ -109,7 +109,7 @@ void main() {
     float height = dot(hit, uSun);
     daylight = smoothstep(-0.09, 0.16, height);
     float strength = daylight * (0.45 + 0.65 * sqrt(max(height, 0.0)));
-    vec3 vivid = max(mix(vec3(dot(land, vec3(0.3, 0.6, 0.1))), land, 1.25), 0.0) * 1.7;
+    vec3 vivid = max(mix(vec3(dot(land, vec3(0.3, 0.6, 0.1))), land, 1.2), 0.0) * 1.45;
     float sea = smoothstep(0.02, 0.14, land.b - land.r) * (1.0 - veil);
     float glint = pow(max(dot(reflect(ray, hit), uSun), 0.0), 60.0) * sea * 0.55;
     vec3 day = mix(vivid, vec3(1.0, 1.0, 0.99), veil) * strength + vec3(1.0, 0.9, 0.72) * glint * daylight;
