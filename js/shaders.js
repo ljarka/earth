@@ -7,7 +7,10 @@ void main() {
 // The whole planet is one ray-traced sphere, so its edge stays perfectly round at any zoom.
 export const fragment = `#version 300 es
 precision highp float;
-uniform highp samplerCube uMap;
+uniform highp samplerCube uMap;     // cloudless surface
+uniform mediump samplerCube uClouds; // cloud cover, red channel
+uniform float uCover;    // 0..1, how much of the clouds to show
+uniform float uTime;     // seconds of cloud motion
 uniform mat3 uTurn;      // Earth -> view
 uniform vec2 uCenter;    // disc centre, in pixels
 uniform float uRadius;   // disc radius, in pixels
@@ -16,6 +19,7 @@ uniform float uReady;    // 0..1, fades the globe in
 out vec4 outColor;
 
 const vec3 HAZE = vec3(0.529, 0.588, 0.647);
+const vec3 CLOUD = vec3(0.796, 0.812, 0.800);
 const vec2 SUN = vec2(0.669, -0.743);                  // where the Sun hides behind the disc
 const vec3 MAGNETIC_POLE = vec3(0.0481, -0.1543, 0.9869);
 
@@ -24,6 +28,32 @@ vec3 warp(vec3 d) {
   vec3 a = abs(d);
   d /= max(a.x, max(a.y, a.z));
   return atan(d) * 1.2732395;
+}
+
+// Wind at a point on the unit sphere, in Earth coordinates: trade winds blow west, mid-latitude
+// winds blow east, and a gentle swirl keeps the bands from sliding like a printed stripe.
+vec3 wind(vec3 n) {
+  float s = n.z * n.z;
+  vec3 v = cross(vec3(0.0, 0.0, 1.0), n) * (-0.45 + 4.6 * s * (1.0 - s));
+  vec3 slope = vec3(5.0, 3.0, -4.0) * cos(dot(n, vec3(5.0, 3.0, -4.0)) + 0.7)
+             + vec3(-4.0, 6.0, 5.0) * cos(dot(n, vec3(-4.0, 6.0, 5.0)) + 2.1)
+             + vec3(7.0, -2.0, 6.0) * cos(dot(n, vec3(7.0, -2.0, 6.0)) + 4.4);
+  return v + cross(n, slope) * 0.045;
+}
+
+// Two copies of the clouds drift with the wind and take turns: each one jumps back only while it
+// is invisible, so the motion never ends and the clouds never stretch out of shape.
+float clouds(vec3 n) {
+  vec3 step_ = wind(n) * 0.14;
+  float phase = fract(uTime / 24.0);
+  float other = fract(phase + 0.5);
+  float a = texture(uClouds, warp(n - step_ * (phase - 0.5))).r;
+  float b = texture(uClouds, warp(n - step_ * (other - 0.5))).r;
+  float share = smoothstep(0.15, 0.85, 1.0 - abs(2.0 * phase - 1.0));
+  // Averaging two copies would wash the clouds out; this restores their contrast.
+  float blend = mix(b, a, share);
+  float wash = 4.0 * share * (1.0 - share);
+  return clamp(blend + wash * 0.45 * blend * (1.0 - blend) * (2.0 * blend - 0.6), 0.0, 1.0);
 }
 
 float hash(vec2 p) {
@@ -57,7 +87,9 @@ void main() {
   // Surface. Rays past the edge reuse the edge itself, which keeps mip-mapping stable there.
   float half_ = sqrt(max(1.0 - miss * miss, 0.0));
   vec3 hit = normalize(eye + ray * (along - half_));
-  vec3 surface = texture(uMap, warp(hit * uTurn)).rgb;
+  vec3 ground = hit * uTurn;
+  vec3 surface = texture(uMap, warp(ground)).rgb;
+  if (uCover > 0.0) surface = mix(surface, CLOUD, clouds(ground) * uCover);
   float facing = max(-dot(hit, ray), 0.0);
   surface = mix(surface, HAZE, exp(-4.5 * facing) * 0.82);
   color = surface * cover;

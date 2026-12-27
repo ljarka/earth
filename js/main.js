@@ -16,6 +16,7 @@ const VIEWS = [
 ];
 const MAX_ZOOM = 4;
 const SPIN = 0.07; // radians per second
+const DRIFT_FRAME = 30; // ms between frames when only the clouds move, to spare the battery
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('globe');
@@ -27,6 +28,7 @@ let zoom = 1;
 let velocity = [0, 0]; // radians per second around the screen's x and y axes
 let flight = null;     // animated move to another view
 let spinning = false;
+let cloudy = true;
 let stars = [];
 let globe;
 
@@ -47,6 +49,13 @@ let quality = Math.min(sharpest(), 2);
 let frame = 0;
 let last = 0;
 let slow = 0;
+let drifting = false; // only the clouds moved in the last frame
+
+/** Something the person did needs a frame now, not at the clouds' slower pace. */
+function wake() {
+  drifting = false;
+  redraw();
+}
 
 function redraw() {
   if (!frame) frame = requestAnimationFrame(tick);
@@ -55,22 +64,35 @@ function redraw() {
 function tick(now) {
   frame = 0;
   const gap = last ? now - last : 16;
+  if (drifting && gap < DRIFT_FRAME) { redraw(); return; }
   const step = Math.min(gap, 50) / 1000;
   const moving = advance(step, now);
+  const drift = driftClouds(step);
 
-  if (moving && last) {
+  if (moving && last && !drifting) {
     // Lower the resolution a little if this phone can't keep up.
     slow = gap > 21 ? slow + 1 : Math.max(0, slow - 0.5);
     if (slow > 8) { quality = Math.max(1, quality * 0.85); slow = 0; }
   }
-  globe.draw(turn, disc(), moving ? Math.min(quality, sharpest()) : sharpest());
-  last = moving ? now : 0;
-  if (moving) redraw();
+  globe.draw(turn, disc(), moving || drift ? Math.min(quality, sharpest()) : sharpest());
+  drifting = drift && !moving;
+  last = moving || drift ? now : 0;
+  if (moving || drift) redraw();
+}
+
+/** Moves the clouds and fades them in or out; true while there is something to animate. */
+function driftClouds(step) {
+  if (!globe.layers) return false;
+  const target = cloudy ? 1 : 0;
+  const change = calm.matches ? 1 : step * 1.8;
+  globe.cover += clamp(target - globe.cover, -change, change);
+  if (globe.cover > 0 && !calm.matches) globe.time += step;
+  return globe.cover !== target || (cloudy && !calm.matches);
 }
 
 function advance(step, now) {
   let moving = pointers.size > 0;
-  if (globe.texture && globe.ready < 1) {
+  if (globe.layers && globe.ready < 1) {
     globe.ready = calm.matches ? 1 : Math.min(1, globe.ready + step * 1.6);
     moving = true;
   }
@@ -107,7 +129,7 @@ function rotate(aroundX, aroundY) {
 function fly(to, zoomTo = 1) {
   velocity = [0, 0];
   flight = { from: turn, to, zoomFrom: zoom, zoomTo, time: calm.matches ? 1 : 1100 };
-  redraw();
+  wake();
 }
 
 /* ---------- touch and mouse ---------- */
@@ -127,7 +149,7 @@ canvas.addEventListener('pointerdown', (e) => {
   velocity = [0, 0];
   flight = null;
   lastMove = e.timeStamp;
-  redraw();
+  wake();
 });
 
 canvas.addEventListener('pointermove', (e) => {
@@ -157,7 +179,7 @@ canvas.addEventListener('pointermove', (e) => {
   }
   pointers.set(e.pointerId, now);
   lastMove = e.timeStamp;
-  redraw();
+  wake();
 });
 
 function release(e) {
@@ -169,7 +191,7 @@ function release(e) {
       fly(turn, zoom > 1.6 ? 1 : 2.6);
     } else lastTap = e.timeStamp;
   }
-  redraw();
+  wake();
 }
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
@@ -178,7 +200,7 @@ canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   flight = null;
   zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0015), 0.7, MAX_ZOOM);
-  redraw();
+  wake();
 }, { passive: false });
 
 canvas.addEventListener('keydown', (e) => {
@@ -191,7 +213,7 @@ canvas.addEventListener('keydown', (e) => {
   else return;
   flight = null;
   e.preventDefault();
-  redraw();
+  wake();
 });
 
 /* ---------- buttons ---------- */
@@ -204,7 +226,7 @@ function setSpin(on) {
   spinning = on;
   $('spin').setAttribute('aria-pressed', String(on));
   if (on) mark(null);
-  redraw();
+  wake();
 }
 
 for (const [name, target] of VIEWS) {
@@ -220,6 +242,12 @@ for (const [name, target] of VIEWS) {
 }
 mark($('views').firstChild);
 $('spin').addEventListener('click', () => setSpin(!spinning));
+
+$('clouds').addEventListener('click', () => {
+  cloudy = !cloudy;
+  $('clouds').setAttribute('aria-pressed', String(cloudy));
+  wake();
+});
 
 function toggleAbout(open) {
   $('about').hidden = !open;
@@ -237,19 +265,19 @@ async function start() {
   paintSky();
   fetch('textures/stars.json').then((r) => r.json()).then((list) => { stars = list; paintSky(); }).catch(() => {});
   try {
-    globe = new Globe(canvas, () => { $('status').textContent = ''; redraw(); });
+    globe = new Globe(canvas, () => { $('status').textContent = ''; wake(); });
   } catch (error) {
     console.error(error);
     $('status').textContent = 'Ta przeglądarka nie obsługuje grafiki 3D (WebGL 2). Otwórz stronę w aktualnym Chrome.';
     return;
   }
   globe.busy = () => pointers.size > 0 || flight !== null || Math.hypot(...velocity) > 0.004;
-  new ResizeObserver(() => { paintSky(); redraw(); }).observe(canvas);
+  new ResizeObserver(() => { paintSky(); wake(); }).observe(canvas);
   try {
     await globe.load();
   } catch (error) {
     console.error(error);
-    if (!globe.texture) $('status').textContent = 'Nie udało się wczytać Ziemi. Sprawdź połączenie i odśwież stronę.';
+    if (!globe.layers) $('status').textContent = 'Nie udało się wczytać Ziemi. Sprawdź połączenie i odśwież stronę.';
   }
 }
 start();

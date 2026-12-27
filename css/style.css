@@ -42,7 +42,7 @@ button {
   white-space: nowrap;
 }
 button:focus-visible, #globe:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-button[aria-current="true"], button[aria-pressed="true"] { background: var(--ink); color: #111; }
+button[aria-current="true"], #spin[aria-pressed="true"] { background: var(--ink); color: #111; }
 .round { width: 44px; padding: 0; flex: none; display: grid; place-items: center; }
 .round svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pause, [aria-pressed="true"] .play { display: none; }
@@ -57,6 +57,8 @@ nav {
   margin: 0 auto;
   padding: 12px 0 calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
 }
+#clouds { flex: none; }
+#clouds[aria-pressed="false"] { text-decoration: line-through; }
 #views { display: flex; gap: 8px; overflow-x: auto; padding-right: 16px; scrollbar-width: none; min-width: 0; }
 #views::-webkit-scrollbar { display: none; }
 #views button { flex: none; }
