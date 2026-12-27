@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Ziemia w świetle Księżyca</title>
+<meta name="claude:search" content="Obracany model 3D Ziemi widzianej nocą, w świetle Księżyca, z chmurami, światłami miast, zorzą i cienkim sierpem Słońca. Globus obraca się palcem, przybliża dwoma palcami, a przyciski prowadzą do kontynentów. Interactive 3D Earth globe, night side, Artemis II photo look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060606">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="globe" tabindex="0" role="img" aria-label="Obracany model Ziemi. Strzałki obracają, plus i minus przybliżają."></canvas>
+
+<p id="status" role="status">Wczytuję Ziemię…</p>
+
+<button id="about-open" class="round" aria-label="O modelu" aria-expanded="false" aria-controls="about">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r=".7"/><path d="M12 11.5v6"/></svg>
+</button>
+<section id="about" hidden>
+  <h1>Ziemia w świetle Księżyca</h1>
+  <p>Atlantyk, Afryka i wschód Ameryki Południowej pochodzą wprost ze zdjęcia załogi Artemis II (NASA, art002e000192). Resztę globu uzupełniają mapy satelitarne dopasowane kolorem, więc chmury nie są tam z tej samej chwili.</p>
+  <p>Mapy lądów, chmur i świateł: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> (CC BY 4.0) i NASA Blue Marble, przetworzone.</p>
+  <p>Obracaj jednym palcem, przybliżaj i przekręcaj dwoma. Dwa szybkie stuknięcia przybliżają lub oddalają.</p>
+  <button id="about-close">Zamknij</button>
+</section>
+
+<nav aria-label="Widoki">
+  <button id="spin" class="round" aria-pressed="false" aria-label="Obracaj samoczynnie">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5l11 7-11 7z"/><path class="pause" d="M8 5v14M16 5v14"/></svg>
+  </button>
+  <div id="views"></div>
+</nav>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
