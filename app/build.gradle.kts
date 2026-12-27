@@ -70,7 +70,7 @@ android {
 val copyWebPage = tasks.register<CopyWebPage>("copyWebPage") {
     val web = rootProject.layout.projectDirectory
     root.set(web)
-    page.from(web.file("index.html"), web.dir("css").asFileTree, web.dir("js").asFileTree, web.dir("textures").asFileTree)
+    page.from(web.file("index.html"), listOf("css", "data", "js", "textures").map { web.dir(it).asFileTree })
 }
 
 androidComponents {

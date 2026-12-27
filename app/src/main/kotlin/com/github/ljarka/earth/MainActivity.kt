@@ -18,7 +18,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 
-/** Shows the globe page, which is packed into the app, on the whole screen. Works offline. */
+/** Shows the globe page, which is packed into the app, on the whole screen. */
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
@@ -71,6 +71,7 @@ class MainActivity : Activity() {
 
     private inner class PageClient : WebViewClient() {
         private val assets = WebViewAssetLoader.Builder()
+            .addPathHandler("/live/", LiveData(cacheDir))
             .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this@MainActivity))
             .build()
 

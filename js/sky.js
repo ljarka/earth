@@ -13,7 +13,18 @@ function random(seed) {
   };
 }
 
-export function drawSky(canvas, stars, { x, y, radius }) {
+function drawZodiacalLight(c, x, y, radius, width, height) {
+  const gx = x + 0.72 * radius;
+  const gy = y + 0.86 * radius;
+  const light = c.createRadialGradient(gx, gy, 0, gx, gy, radius * 1.05);
+  light.addColorStop(0, 'rgb(128 122 118 / .55)');
+  light.addColorStop(0.35, 'rgb(96 92 90 / .3)');
+  light.addColorStop(1, 'rgb(60 58 58 / 0)');
+  c.fillStyle = light;
+  c.fillRect(0, 0, width, height);
+}
+
+export function drawSky(canvas, stars, { x, y, radius }, photo) {
   const scale = Math.min(devicePixelRatio || 1, 3);
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -24,14 +35,8 @@ export function drawSky(canvas, stars, { x, y, radius }) {
   c.fillStyle = '#060606';
   c.fillRect(0, 0, width, height);
 
-  const gx = x + 0.72 * radius;
-  const gy = y + 0.86 * radius;
-  const light = c.createRadialGradient(gx, gy, 0, gx, gy, radius * 1.05);
-  light.addColorStop(0, 'rgb(128 122 118 / .55)');
-  light.addColorStop(0.35, 'rgb(96 92 90 / .3)');
-  light.addColorStop(1, 'rgb(60 58 58 / 0)');
-  c.fillStyle = light;
-  c.fillRect(0, 0, width, height);
+  // Sunlight on dust in space shows only from the photograph's point of view.
+  if (photo) drawZodiacalLight(c, x, y, radius, width, height);
 
   const dot = (sx, sy, value) => {
     c.globalAlpha = Math.min(0.25 + value / 160, 1);
@@ -54,6 +59,7 @@ export function drawSky(canvas, stars, { x, y, radius }) {
   }
 
   c.globalAlpha = 1;
+  if (!photo) return;
   const vx = x + VENUS.x * radius;
   const vy = y + VENUS.y * radius;
   const halo = c.createRadialGradient(vx, vy, 0, vx, vy, 7);

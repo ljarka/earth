@@ -1,12 +1,22 @@
 # Ziemia w świetle Księżyca
 
-Obracany model 3D Ziemi odwzorowujący zdjęcie z misji Artemis II. Działa jako aplikacja na Androida (także bez internetu) i jako zwykła strona w przeglądarce z WebGL 2.
+Obracany model 3D Ziemi odwzorowujący zdjęcie z misji Artemis II. Działa jako aplikacja na Androida i jako zwykła strona w przeglądarce z WebGL 2.
 
 | Jak na zdjęciu | Bez chmur | Europa |
 | --- | --- | --- |
 | <img src="docs/chmury.jpg" width="260" alt="Ziemia w ujęciu ze zdjęcia Artemis II, z chmurami"> | <img src="docs/bez-chmur.jpg" width="260" alt="Afryka po wyłączeniu chmur"> | <img src="docs/europa.jpg" width="260" alt="Europa z chmurami i światłami miast"> |
 
-Chmury płyną zgodnie z głównymi pasami wiatrów (ruch jest przyspieszony i umowny). Przycisk „Chmury” je wyłącza.
+| Dzień i noc | Księżyc | Stacja ISS |
+| --- | --- | --- |
+| <img src="docs/dzien-i-noc.jpg" width="260" alt="Ameryka Północna o zachodzie Słońca"> | <img src="docs/ksiezyc.jpg" width="260" alt="Księżyc w obecnej fazie"> | <img src="docs/iss.jpg" width="260" alt="Orbita i położenie stacji ISS"> |
+
+- **Dzień i noc**: Słońce stoi tam, gdzie jest naprawdę o tej godzinie.
+- **Chmury**: ruchome (płyną zgodnie z głównymi pasami wiatrów, ruch jest umowny), aktualne z satelitów albo wyłączone.
+- **Księżyc**: w obecnej fazie; stuknięcie przenosi do niego i z powrotem.
+- **Miejsca**: dotknięcie globusa pokazuje kraj, miasto lub morze; jest też wyszukiwarka.
+- **ISS**: położenie i orbita stacji na żywo (na zrzucie położenie przykładowe).
+
+Aktualne chmury i ISS potrzebują internetu, reszta działa bez niego.
 
 ## Instalacja przez Obtainium
 
@@ -48,10 +58,16 @@ i otwórz `http://localhost:8000`. Samo otwarcie `index.html` z dysku nie wystar
 - `app/`: aplikacja na Androida, która pokazuje tę samą stronę z zasobów wewnątrz APK
 - `js/globe.js`, `js/shaders.js`: kula, atmosfera, zorza i sierp Słońca (WebGL 2)
 - `js/main.js`: gesty, widoki kontynentów, dobór rozdzielczości do szybkości telefonu
+- `js/astro.js`, `js/iss.js`: położenie Słońca, faza Księżyca i orbita ISS
+- `js/places.js`, `data/places.json`: kraje, morza i miasta z polskimi nazwami
+- `js/live.js`: dane z internetu; w aplikacji pobiera je `LiveData.kt`
+- `js/overlay.js`: znaczniki na globusie
 - `js/sky.js`: gwiazdy i Wenus w położeniach odczytanych ze zdjęcia
-- `textures/`: sześć ścian mapy sześciennej w rozmiarach 512, 1024 i 2048 px (rzut równokątny); pliki `clouds-*` to osobna warstwa samych chmur
+- `textures/`: sześć ścian mapy sześciennej w rozmiarach 512, 1024 i 2048 px (rzut równokątny); pliki `clouds-*` to warstwa samych chmur, `lights-*` światła miast, `moon-*` Księżyc
 
 ## Źródła obrazu
 
 - Chmury nad Atlantykiem, Afryką i wschodem Ameryki Południowej oraz Sahara: zdjęcie NASA art002e000192 (załoga Artemis II), odszumione i przeniesione na kulę
 - Pozostałe chmury, lądy i oceany: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0, przez three.js) oraz NASA Blue Marble, przetworzone kolorystycznie. Chmury z map nie pochodzą z chwili zrobienia zdjęcia.
+- Księżyc: mapa NASA z three.js. Granice, morza i miasta: [Natural Earth](https://www.naturalearthdata.com) (domena publiczna)
+- Aktualne chmury: [live-cloud-maps](https://github.com/matteason/live-cloud-maps), contains modified EUMETSAT data. Orbita ISS: [wheretheiss.at](https://wheretheiss.at)
